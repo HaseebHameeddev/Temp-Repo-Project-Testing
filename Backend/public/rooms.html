@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatCore rooms</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 480px; margin: auto;
+         padding: 16px; background: #eef4f3; color: #12302d; }
+  a.room { display: block; padding: 16px; margin-bottom: 8px; background: white;
+           border-left: 6px solid #0f766e; border-radius: 6px;
+           color: inherit; text-decoration: none; font-size: 18px; }
+  button { padding: 10px 16px; }
+</style>
+</head>
+<body>
+<h1>Rooms</h1>
+<p id="status"></p>
+<button id="retry" hidden>Try again</button>
+<div id="list"></div>
+
+<script>
+const statusText = document.getElementById("status");
+const retry = document.getElementById("retry");
+const list = document.getElementById("list");
+
+async function loadRooms() {
+  statusText.textContent = "Loading rooms...";
+  retry.hidden = true;
+  list.textContent = "";
+  try {
+    const res = await fetch("/api/rooms");
+    if (!res.ok) throw new Error();
+    const rooms = await res.json();
+    statusText.textContent = rooms.length ? "" : "No rooms yet.";
+    for (const room of rooms) {
+      const link = document.createElement("a");
+      link.className = "room";
+      link.href = "chat.html?roomId=" + room.id;
+      link.textContent = "# " + room.name;
+      list.appendChild(link);
+    }
+  } catch {
+    statusText.textContent = "Rooms could not load. Check your connection.";
+    retry.hidden = false;
+  }
+}
+
+retry.onclick = loadRooms;
+loadRooms();
+</script>
+</body>
+</html>
