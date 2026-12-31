@@ -1,0 +1,33 @@
+services:
+  core:
+    build:
+      context: .
+      dockerfile: Dockerfile.core
+    restart: unless-stopped
+    # The C core must listen on 0.0.0.0:5555 inside its container.
+    expose:
+      - "5555"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      core:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      CORE_HOST: core
+      CORE_PORT: "5555"
+      DB_PATH: /data/chatcore.db
+    ports:
+      - "3000:3000"
+    volumes:
+      - chatcore_data:/data
+
+volumes:
+  chatcore_data:

@@ -1,0 +1,5 @@
+AUTH ci-test-token
+JOIN general
+PING
+MSG hello from CI
+LEAVE

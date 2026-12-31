@@ -1,0 +1,21 @@
+CC := gcc
+CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 -g
+CPPFLAGS := -D_POSIX_C_SOURCE=200809L
+LDLIBS := -pthread
+TARGET := build/chatcore
+SOURCES := src/server.c
+
+.PHONY: all clean test check
+all: $(TARGET)
+
+$(TARGET): $(SOURCES)
+	@mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(SOURCES) -o $@ $(LDLIBS)
+
+test: $(TARGET)
+	python3 tests/smoke_test.py
+
+check: clean all test
+
+clean:
+	rm -rf build
